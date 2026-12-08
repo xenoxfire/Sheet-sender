@@ -40,12 +40,33 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
-      - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Build Optimized arm64-v8a APK (Redmi / Modern Android)
+        run: gradle assembleDebug -PciAbiFilter=arm64-v8a -PminifyApk=true --no-daemon --stacktrace
 
-      - name: Upload Debug APK
+      - name: Copy arm64 APK and report size
+        run: |
+          mkdir -p artifacts
+          cp app/build/outputs/apk/debug/app-debug.apk artifacts/sheet-sender-arm64.apk
+          ls -lh artifacts/sheet-sender-arm64.apk
+
+      - name: Upload Optimized arm64 APK
         uses: actions/upload-artifact@v4
         with:
           name: sheet-sender-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: artifacts/sheet-sender-arm64.apk
+          if-no-files-found: error
+
+      - name: Build Fallback armeabi-v7a (32-bit) APK
+        run: gradle assembleDebug -PciAbiFilter=armeabi-v7a -PminifyApk=true --no-daemon --stacktrace
+
+      - name: Copy 32-bit APK and report size
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk artifacts/sheet-sender-armv7-32bit.apk
+          ls -lh artifacts/sheet-sender-armv7-32bit.apk
+
+      - name: Upload 32-bit Fallback APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: sheet-sender-32bit-armv7-apk
+          path: artifacts/sheet-sender-armv7-32bit.apk
           if-no-files-found: error

@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,9 +30,13 @@ import com.example.domain.model.ExecutionLog
 import com.example.domain.model.LogLevel
 import com.example.ui.theme.JetBrainsMonoFamily
 import com.example.ui.theme.LocalStatusColors
-import java.text.SimpleDateFormat
-import java.util.Date
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Locale
+
+private val logTimeFormatter: DateTimeFormatter =
+    DateTimeFormatter.ofPattern("HH:mm:ss", Locale.getDefault())
 
 @Composable
 fun StatusPill(
@@ -128,8 +133,11 @@ fun LogConsoleRow(
         LogLevel.INFO -> statusColors.terminalOnSurface.copy(alpha = 0.7f)
     }
 
-    val timeStr = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
-        .format(Date(log.timestampMillis))
+    val timeStr = remember(log.timestampMillis) {
+        logTimeFormatter.format(
+            Instant.ofEpochMilli(log.timestampMillis).atZone(ZoneId.systemDefault())
+        )
+    }
 
     Row(
         modifier = modifier

@@ -10,6 +10,7 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,20 +29,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.BatteryAlert
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.CloudOff
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material.icons.filled.TableChart
-import androidx.compose.material.icons.filled.Terminal
-import androidx.compose.material.icons.filled.WarningAmber
+import com.example.R
+import com.example.ui.components.AppIcons
+import com.example.util.MiuiHelper
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -61,6 +55,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -68,8 +63,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -128,7 +125,7 @@ fun DashboardScreen(
             onDismissRequest = {},
             icon = {
                 Icon(
-                    imageVector = Icons.Default.WarningAmber,
+                    imageVector = AppIcons.WarningAmber,
                     contentDescription = null,
                     tint = statusColors.warning
                 )
@@ -186,6 +183,8 @@ fun DashboardScreen(
         )
     }
 
+    val showMiuiCard = remember { MiuiHelper.isXiaomiOrRedmi() }
+
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.TopCenter
@@ -198,13 +197,17 @@ fun DashboardScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // 1. Hero Connection & Bot Telemetry Card
-            item {
-                val heroGradient = Brush.linearGradient(
-                    colors = listOf(
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
-                        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f)
+            item(contentType = "hero") {
+                val primaryContainer = MaterialTheme.colorScheme.primaryContainer
+                val secondaryContainer = MaterialTheme.colorScheme.secondaryContainer
+                val heroGradient = remember(primaryContainer, secondaryContainer) {
+                    Brush.linearGradient(
+                        colors = listOf(
+                            primaryContainer.copy(alpha = 0.85f),
+                            secondaryContainer.copy(alpha = 0.65f)
+                        )
                     )
-                )
+                }
                 Card(
                     shape = MaterialTheme.shapes.large,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -221,17 +224,31 @@ fun DashboardScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "Sheet Sender",
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Image(
+                                    painter = painterResource(id = R.drawable.ic_launcher_art_1796725315647),
+                                    contentDescription = "Sheet Sender Logo",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .size(44.dp)
+                                        .clip(RoundedCornerShape(12.dp))
                                 )
-                                Text(
-                                    text = "TDLib User Account → Telegram Bot",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "Sheet Sender",
+                                        style = MaterialTheme.typography.headlineMedium,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                    Text(
+                                        text = "TDLib User Account → Telegram Bot",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                                    )
+                                }
                             }
                             StatusPill(
                                 label = if (state.isOnline) "Online" else "Offline",
@@ -295,9 +312,9 @@ fun DashboardScreen(
                 }
             }
 
-            // 2. Notification & Battery Optimization Prompts (if missing)
-            if (!hasNotificationPermission || !state.isBatteryOptimizationIgnored) {
-                item {
+            // 2. Notification, Battery Optimization & Redmi MIUI Reliability Prompts
+            if (!hasNotificationPermission || !state.isBatteryOptimizationIgnored || showMiuiCard) {
+                item(contentType = "reliability") {
                     Card(
                         colors = CardDefaults.cardColors(
                             containerColor = statusColors.warningContainer.copy(alpha = 0.7f)
@@ -310,7 +327,11 @@ fun DashboardScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Text(
-                                text = "Background Reliability Setup",
+                                text = if (showMiuiCard) {
+                                    "Redmi / MIUI Background Setup"
+                                } else {
+                                    "Background Reliability Setup"
+                                },
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
                             )
@@ -326,7 +347,7 @@ fun DashboardScreen(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Default.NotificationsActive,
+                                            imageVector = AppIcons.NotificationsActive,
                                             contentDescription = null,
                                             modifier = Modifier.size(18.dp)
                                         )
@@ -357,7 +378,7 @@ fun DashboardScreen(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Default.BatteryAlert,
+                                            imageVector = AppIcons.BatteryAlert,
                                             contentDescription = null,
                                             modifier = Modifier.size(18.dp)
                                         )
@@ -377,6 +398,41 @@ fun DashboardScreen(
                                         modifier = Modifier.testTag("battery_exempt_button")
                                     ) {
                                         Text("Exempt")
+                                    }
+                                }
+                            }
+                            if (showMiuiCard) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    FilledTonalButton(
+                                        onClick = { MiuiHelper.openAutostartSettings(context) },
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .testTag("miui_autostart_button")
+                                    ) {
+                                        Icon(
+                                            imageVector = AppIcons.VerifiedUser,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text("MIUI Autostart")
+                                    }
+                                    FilledTonalButton(
+                                        onClick = { MiuiHelper.openMiuiBatterySaverSettings(context) },
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .testTag("miui_battery_button")
+                                    ) {
+                                        Icon(
+                                            imageVector = AppIcons.BatteryChargingFull,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text("No Restrictions")
                                     }
                                 }
                             }
@@ -477,9 +533,9 @@ fun DashboardScreen(
                                 ) {
                                     Icon(
                                         imageVector = if (progress.status == RunStatus.WAITING_NO_INTERNET) {
-                                            Icons.Default.CloudOff
+                                            AppIcons.CloudOff
                                         } else {
-                                            Icons.Default.ErrorOutline
+                                            AppIcons.ErrorOutline
                                         },
                                         contentDescription = null
                                     )
@@ -506,7 +562,7 @@ fun DashboardScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Default.WarningAmber,
+                                        imageVector = AppIcons.WarningAmber,
                                         contentDescription = null,
                                         tint = statusColors.warning
                                     )
@@ -575,7 +631,7 @@ fun DashboardScreen(
                                         .height(52.dp)
                                         .testTag("test_one_row_button")
                                 ) {
-                                    Icon(Icons.Default.Science, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Icon(AppIcons.Science, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text("Test 1 Row")
                                 }
@@ -626,7 +682,7 @@ fun DashboardScreen(
                                             .height(50.dp)
                                             .testTag("pause_button")
                                     ) {
-                                        Icon(Icons.Default.Pause, contentDescription = null)
+                                        Icon(AppIcons.Pause, contentDescription = null)
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Text("Pause")
                                     }
@@ -642,7 +698,7 @@ fun DashboardScreen(
                                         .height(50.dp)
                                         .testTag("stop_button")
                                 ) {
-                                    Icon(Icons.Default.Stop, contentDescription = null)
+                                    Icon(AppIcons.Stop, contentDescription = null)
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text("Stop")
                                 }
@@ -722,7 +778,7 @@ fun DashboardScreen(
                                 MetricTile(
                                     title = "Pending",
                                     value = check.pendingCount.toString(),
-                                    icon = Icons.Default.TableChart,
+                                    icon = AppIcons.TableChartFilled,
                                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                     modifier = Modifier.weight(1f)
@@ -738,7 +794,7 @@ fun DashboardScreen(
                                 MetricTile(
                                     title = "Empty Cells",
                                     value = check.rowsWithEmptyCells.size.toString(),
-                                    icon = Icons.Default.WarningAmber,
+                                    icon = AppIcons.WarningAmber,
                                     containerColor = if (check.rowsWithEmptyCells.isEmpty()) {
                                         MaterialTheme.colorScheme.surfaceVariant
                                     } else {
@@ -754,7 +810,7 @@ fun DashboardScreen(
             }
 
             // 5. Live Log Ticker
-            item {
+            item(contentType = "logs") {
                 Surface(
                     color = statusColors.terminalSurface,
                     contentColor = statusColors.terminalOnSurface,
@@ -775,7 +831,7 @@ fun DashboardScreen(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.Terminal,
+                                    imageVector = AppIcons.Terminal,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(16.dp)
@@ -805,7 +861,9 @@ fun DashboardScreen(
                             )
                         } else {
                             state.recentLogs.take(8).forEach { log ->
-                                LogConsoleRow(log = log)
+                                key(log.id) {
+                                    LogConsoleRow(log = log)
+                                }
                             }
                         }
                     }

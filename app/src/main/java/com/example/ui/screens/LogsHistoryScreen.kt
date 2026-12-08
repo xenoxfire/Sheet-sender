@@ -16,10 +16,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Terminal
+
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -35,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -46,13 +44,18 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.domain.model.LogLevel
 import com.example.domain.model.RunHistory
+import com.example.ui.components.AppIcons
 import com.example.ui.components.LogConsoleRow
 import com.example.ui.theme.JetBrainsMonoFamily
 import com.example.ui.theme.LocalStatusColors
 import com.example.ui.viewmodel.LogsHistoryViewModel
-import java.text.SimpleDateFormat
-import java.util.Date
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Locale
+
+private val historyDateFormatter: DateTimeFormatter =
+    DateTimeFormatter.ofPattern("MMM d, HH:mm:ss", Locale.getDefault())
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -84,7 +87,7 @@ fun LogsHistoryScreen(
                         selected = selectedTab == 0,
                         onClick = { selectedTab = 0 },
                         shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                        icon = { Icon(Icons.Default.Terminal, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                        icon = { Icon(AppIcons.Terminal, contentDescription = null, modifier = Modifier.size(16.dp)) },
                         modifier = Modifier.testTag("tab_live_log")
                     ) {
                         Text("Live Log")
@@ -93,7 +96,7 @@ fun LogsHistoryScreen(
                         selected = selectedTab == 1,
                         onClick = { selectedTab = 1 },
                         shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                        icon = { Icon(Icons.Default.History, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                        icon = { Icon(AppIcons.History, contentDescription = null, modifier = Modifier.size(16.dp)) },
                         modifier = Modifier.testTag("tab_history")
                     ) {
                         Text("History (${state.history.size})")
@@ -107,7 +110,7 @@ fun LogsHistoryScreen(
                     modifier = Modifier.testTag("clear_logs_history_button")
                 ) {
                     Icon(
-                        imageVector = Icons.Default.DeleteSweep,
+                        imageVector = AppIcons.DeleteSweep,
                         contentDescription = if (selectedTab == 0) "Clear Live Logs" else "Clear Run History"
                     )
                 }
@@ -162,7 +165,7 @@ fun LogsHistoryScreen(
                             contentPadding = PaddingValues(14.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            items(state.logs, key = { it.id }) { log ->
+                            items(state.logs, key = { it.id }, contentType = { "log" }) { log ->
                                 LogConsoleRow(log = log)
                             }
                         }
@@ -183,7 +186,7 @@ fun LogsHistoryScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Default.History,
+                                imageVector = AppIcons.History,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(40.dp)
@@ -202,7 +205,7 @@ fun LogsHistoryScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.weight(1f)
                     ) {
-                        items(state.history, key = { it.id }) { entry ->
+                        items(state.history, key = { it.id }, contentType = { "history" }) { entry ->
                             HistoryEntryCard(entry = entry)
                         }
                     }
@@ -215,7 +218,11 @@ fun LogsHistoryScreen(
 @Composable
 private fun HistoryEntryCard(entry: RunHistory) {
     val statusColors = LocalStatusColors.current
-    val dateFmt = SimpleDateFormat("MMM d, HH:mm:ss", Locale.getDefault())
+    val formattedDate = remember(entry.startedAtMillis) {
+        historyDateFormatter.format(
+            Instant.ofEpochMilli(entry.startedAtMillis).atZone(ZoneId.systemDefault())
+        )
+    }
     val durationSec = ((entry.finishedAtMillis - entry.startedAtMillis) / 1000L).coerceAtLeast(0L)
 
     val badgeBg = when (entry.finalStatus) {
@@ -271,7 +278,7 @@ private fun HistoryEntryCard(entry: RunHistory) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = dateFmt.format(Date(entry.startedAtMillis)),
+                    text = formattedDate,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

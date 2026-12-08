@@ -20,16 +20,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.SmartToy
-import androidx.compose.material.icons.filled.TableChart
-import androidx.compose.material.icons.filled.Timer
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
+import com.example.ui.components.AppIcons
+import com.example.util.MiuiHelper
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -182,7 +176,7 @@ fun SettingsScreen(
                                             ),
                                             modifier = Modifier.testTag("telegram_logout_button")
                                         ) {
-                                            Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Icon(AppIcons.Logout, contentDescription = null, modifier = Modifier.size(16.dp))
                                             Spacer(modifier = Modifier.width(6.dp))
                                             Text("Log Out")
                                         }
@@ -209,7 +203,7 @@ fun SettingsScreen(
                                     trailingIcon = {
                                         IconButton(onClick = { showApiHash = !showApiHash }) {
                                             Icon(
-                                                imageVector = if (showApiHash) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                                imageVector = if (showApiHash) AppIcons.VisibilityOff else AppIcons.Visibility,
                                                 contentDescription = "Toggle API Hash visibility"
                                             )
                                         }
@@ -310,7 +304,7 @@ fun SettingsScreen(
                                         trailingIcon = {
                                             IconButton(onClick = { showTwoFa = !showTwoFa }) {
                                                 Icon(
-                                                    imageVector = if (showTwoFa) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                                    imageVector = if (showTwoFa) AppIcons.VisibilityOff else AppIcons.Visibility,
                                                     contentDescription = "Toggle 2FA password visibility"
                                                 )
                                             }
@@ -351,7 +345,7 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Icon(Icons.Default.SmartToy, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Icon(AppIcons.SmartToy, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             Text("Target Bot & Commands", style = MaterialTheme.typography.titleMedium)
                         }
 
@@ -408,7 +402,7 @@ fun SettingsScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Icon(Icons.Default.TableChart, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
+                                Icon(AppIcons.TableChartFilled, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
                                 Text("Google Sheet API", style = MaterialTheme.typography.titleMedium)
                             }
                             Surface(
@@ -446,7 +440,7 @@ fun SettingsScreen(
                             trailingIcon = {
                                 IconButton(onClick = { showSecretKey = !showSecretKey }) {
                                     Icon(
-                                        imageVector = if (showSecretKey) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                        imageVector = if (showSecretKey) AppIcons.VisibilityOff else AppIcons.Visibility,
                                         contentDescription = "Toggle Secret Key visibility"
                                     )
                                 }
@@ -494,7 +488,7 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Icon(Icons.Default.Timer, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Icon(AppIcons.Timer, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             Text("Timing & Bot Reply Safety", style = MaterialTheme.typography.titleMedium)
                         }
 
@@ -611,9 +605,40 @@ fun SettingsScreen(
                                 .height(48.dp)
                                 .testTag("settings_battery_exempt_button")
                         ) {
-                            Icon(Icons.Default.BatteryChargingFull, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(AppIcons.BatteryChargingFull, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text("Request Battery Optimization Exemption")
+                        }
+
+                        if (remember { MiuiHelper.isXiaomiOrRedmi() }) {
+                            Text(
+                                text = "Redmi / Xiaomi MIUI Tip: Enable Autostart and set Battery Saver to \"No restrictions\" so background sending keeps running smoothly when screen is off.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                OutlinedButton(
+                                    onClick = { MiuiHelper.openAutostartSettings(context) },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(48.dp)
+                                        .testTag("settings_miui_autostart_button")
+                                ) {
+                                    Text("MIUI Autostart")
+                                }
+                                OutlinedButton(
+                                    onClick = { MiuiHelper.openMiuiBatterySaverSettings(context) },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(48.dp)
+                                        .testTag("settings_miui_battery_button")
+                                ) {
+                                    Text("MIUI Battery")
+                                }
+                            }
                         }
                     }
                 }
@@ -647,7 +672,7 @@ fun SettingsScreen(
                         .height(54.dp)
                         .testTag("save_settings_button")
                 ) {
-                    Icon(Icons.Default.Save, contentDescription = null)
+                    Icon(AppIcons.Save, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text("Save All Settings & Encrypt Keys")
                 }

@@ -11,14 +11,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.TableChart
-import androidx.compose.material.icons.filled.Terminal
-import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.TableChart
-import androidx.compose.material.icons.outlined.Terminal
+import com.example.ui.components.AppIcons
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -90,22 +85,22 @@ private fun SheetSenderRootScaffold(isRunning: Boolean) {
         NavDestinationItem(
             route = DashboardRoute,
             label = "Control",
-            selectedIcon = Icons.Filled.Dashboard,
-            unselectedIcon = Icons.Outlined.Dashboard,
+            selectedIcon = AppIcons.DashboardFilled,
+            unselectedIcon = AppIcons.DashboardOutlined,
             testTag = "nav_dashboard"
         ),
         NavDestinationItem(
             route = SheetCheckRoute,
             label = "Sheet",
-            selectedIcon = Icons.Filled.TableChart,
-            unselectedIcon = Icons.Outlined.TableChart,
+            selectedIcon = AppIcons.TableChartFilled,
+            unselectedIcon = AppIcons.TableChartOutlined,
             testTag = "nav_sheet"
         ),
         NavDestinationItem(
             route = LogsHistoryRoute,
             label = "Logs",
-            selectedIcon = Icons.Filled.Terminal,
-            unselectedIcon = Icons.Outlined.Terminal,
+            selectedIcon = AppIcons.Terminal,
+            unselectedIcon = AppIcons.Terminal,
             testTag = "nav_logs"
         ),
         NavDestinationItem(

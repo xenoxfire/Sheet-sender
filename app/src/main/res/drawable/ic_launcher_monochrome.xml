@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Spreadsheet grid badge (top-left inside safe zone) -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M28,29h14v11h-14zM45,29h14v11h-14zM28,43h14v11h-14zM45,43h14v11h-14zM28,57h14v11h-14z" />
+    <!-- Paper plane soaring right-upward -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M36,75L81,53L36,34L44,50L66,53L44,57Z" />
+</vector>

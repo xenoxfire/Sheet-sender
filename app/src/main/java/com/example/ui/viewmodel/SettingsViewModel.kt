@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.Locale
 import javax.inject.Inject
 
 data class SettingsUiState(
@@ -251,6 +252,6 @@ class SettingsViewModel @Inject constructor(
 
     private fun formatSeconds(ms: Long): String {
         val sec = ms / 1000.0
-        return if (sec % 1.0 == 0.0) sec.toInt().toString() else String.format("%.1f", sec)
+        return if (sec % 1.0 == 0.0) sec.toInt().toString() else String.format(Locale.US, "%.1f", sec)
     }
 }

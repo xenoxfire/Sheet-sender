@@ -19,12 +19,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.FactCheck
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.TableChart
-import androidx.compose.material.icons.filled.WarningAmber
+import com.example.ui.components.AppIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -38,6 +35,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -59,6 +57,20 @@ fun SheetCheckScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val statusColors = LocalStatusColors.current
+
+    val filteredRows = remember(state.checkResult, state.filterMode) {
+        val checkResult = state.checkResult
+        if (checkResult == null) {
+            emptyList()
+        } else {
+            when (state.filterMode) {
+                SheetFilterMode.ALL -> checkResult.rows
+                SheetFilterMode.PENDING -> checkResult.rows.filter { !it.isDone }
+                SheetFilterMode.DONE -> checkResult.rows.filter { it.isDone }
+                SheetFilterMode.EMPTY_CELLS -> checkResult.rowsWithEmptyCells
+            }
+        }
+    }
 
     Box(
         modifier = Modifier.fillMaxSize(),
@@ -146,7 +158,7 @@ fun SheetCheckScreen(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.FactCheck,
+                                        imageVector = AppIcons.FactCheck,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(18.dp)
@@ -166,7 +178,7 @@ fun SheetCheckScreen(
                                 MetricTile(
                                     title = "Pending",
                                     value = check.pendingCount.toString(),
-                                    icon = Icons.Default.Schedule,
+                                    icon = AppIcons.Schedule,
                                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                     modifier = Modifier.weight(1f)
@@ -182,7 +194,7 @@ fun SheetCheckScreen(
                                 MetricTile(
                                     title = "Empty Cells",
                                     value = check.rowsWithEmptyCells.size.toString(),
-                                    icon = Icons.Default.WarningAmber,
+                                    icon = AppIcons.WarningAmber,
                                     containerColor = if (check.rowsWithEmptyCells.isEmpty()) {
                                         MaterialTheme.colorScheme.surfaceVariant
                                     } else {
@@ -213,7 +225,7 @@ fun SheetCheckScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Default.TableChart,
+                                imageVector = AppIcons.TableChartFilled,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(44.dp)
@@ -254,7 +266,7 @@ fun SheetCheckScreen(
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Default.WarningAmber,
+                                        imageVector = AppIcons.WarningAmber,
                                         contentDescription = null,
                                         tint = statusColors.warning,
                                         modifier = Modifier.size(18.dp)
@@ -336,14 +348,7 @@ fun SheetCheckScreen(
                     }
                 }
 
-                val filteredRows = when (state.filterMode) {
-                    SheetFilterMode.ALL -> check.rows
-                    SheetFilterMode.PENDING -> check.rows.filter { !it.isDone }
-                    SheetFilterMode.DONE -> check.rows.filter { it.isDone }
-                    SheetFilterMode.EMPTY_CELLS -> check.rowsWithEmptyCells
-                }
-
-                items(filteredRows, key = { it.sheetRowNumber }) { row ->
+                items(filteredRows, key = { it.sheetRowNumber }, contentType = { "sheet_row" }) { row ->
                     SheetRowPreviewCard(row = row)
                 }
             }
