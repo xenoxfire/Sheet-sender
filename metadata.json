@@ -1,0 +1,6 @@
+{
+  "name": "Sheet Sender",
+  "description": "Send Google Sheet rows from your own Telegram account to a selected Telegram bot using TDLib.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
